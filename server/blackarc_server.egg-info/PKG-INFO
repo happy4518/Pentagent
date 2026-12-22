@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: blackarc-server
+Version: 0.1.0
+Summary: BlackArc control plane
+Requires-Python: >=3.14
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: sqlmodel
+Requires-Dist: httpx

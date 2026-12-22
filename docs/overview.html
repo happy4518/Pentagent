@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlackArc in one picture</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm 13mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; color: #18181b; font-size: 10.5pt; line-height: 1.4; }
+  h1 { font-size: 24pt; margin: 0; }
+  h1 span { color: #c8102e; }
+  .lead { color: #52525b; font-size: 11.5pt; margin: 2pt 0 10pt; }
+
+  .row { display: flex; align-items: stretch; gap: 0; }
+  .to { flex: none; width: 22pt; display: flex; align-items: center; justify-content: center; }
+  .to svg { width: 18pt; height: 12pt; }
+  .card { border: 1.2pt solid #a1a1aa; border-radius: 8pt; padding: 10pt 11pt; background: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .card b { font-size: 13pt; display: block; }
+  .card i { font-style: normal; color: #71717a; font-size: 9pt; display: block; margin-bottom: 4pt; }
+  .card span { color: #3f3f46; font-size: 9.6pt; }
+  .side { width: 92pt; }
+
+  .harness { flex: 1; border: 2.4pt solid #c8102e; border-radius: 10pt; padding: 9pt 11pt 11pt; background: #fdf2f3; }
+  .harness .tag { display: inline-block; background: #c8102e; color: #fff; font-weight: 700; font-size: 11.5pt; border-radius: 99pt; padding: 2pt 12pt; }
+  .harness .what { color: #52525b; font-size: 9.6pt; margin: 4pt 0 8pt; }
+  .inside { display: flex; align-items: stretch; }
+  .inside .card { flex: 1; border-color: #c8102e; }
+  .loop { margin-top: 5pt; padding: 0; list-style: none; counter-reset: n; }
+  .loop li { counter-increment: n; font-size: 9.3pt; color: #3f3f46; padding-left: 15pt; position: relative; margin-bottom: 1pt; }
+  .loop li::before { content: counter(n); position: absolute; left: 0; top: 1pt; width: 11pt; height: 11pt; border-radius: 50%; background: #18181b; color: #fff; font-size: 7pt; font-weight: 700; text-align: center; line-height: 11pt; }
+  .right { width: 142pt; display: flex; flex-direction: column; gap: 8pt; }
+  .right .card { flex: 1; }
+
+  .say { margin: 10pt 0 9pt; border-left: 3pt solid #c8102e; padding: 3pt 0 3pt 11pt; font-size: 11pt; }
+  .say b { color: #c8102e; }
+
+  .bottom { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16pt; }
+  h2 { font-size: 11.5pt; margin: 0 0 5pt; }
+  .steps { display: flex; gap: 0; }
+  .steps .s { flex: 1; border: 1pt solid #d4d4d8; border-radius: 6pt; padding: 6pt 7pt; font-size: 9pt; color: #3f3f46; background: #fafafa; }
+  .steps .s b { display: block; color: #18181b; font-size: 9.6pt; }
+  .steps .a { flex: none; width: 12pt; display: flex; align-items: center; justify-content: center; color: #a1a1aa; }
+  .steps .a svg { width: 8pt; height: 8pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.4pt; }
+  td { border-top: .7pt solid #e4e4e7; padding: 3.5pt 4pt; vertical-align: top; }
+  td:first-child { font-family: "DejaVu Sans Mono", monospace; font-weight: 700; white-space: nowrap; width: 58pt; }
+  tr.hl td { background: #fdf2f3; }
+  tr.hl td:first-child { color: #c8102e; }
+</style>
+</head>
+<body>
+  <h1>Black<span>Arc</span> in one picture</h1>
+  <p class="lead">A model can only think and write text. The <b>harness</b> is the part that lets it actually do things. It sits in the middle.</p>
+
+  <div class="row">
+    <div class="card side"><b>You</b><i>in the browser</i><span>You type a message or define a task.</span></div>
+    <div class="to"><svg viewBox="0 0 18 12"><path d="M0 6h15M10 1l6 5-6 5" fill="none" stroke="#71717a" stroke-width="1.6"/></svg></div>
+    <div class="card side"><b>Web app</b><i>web/ · the screens</i><span>Chat, Tasks, Agents, Teams, Tools, Models…</span></div>
+    <div class="to"><svg viewBox="0 0 18 12"><path d="M0 6h15M10 1l6 5-6 5" fill="none" stroke="#71717a" stroke-width="1.6"/></svg></div>
+
+    <div class="harness">
+      <span class="tag">THE HARNESS</span>
+      <div class="what">Two parts working together.</div>
+      <div class="inside">
+        <div class="card">
+          <b>1. Manager</b><i>server/</i>
+          <span>Decides <u>who</u> does the job: which agent, team and model. Starts the work, lets agents talk to each other, and saves every chat, task and finding.</span>
+        </div>
+        <div class="to" style="width:18pt"><svg viewBox="0 0 18 12"><path d="M0 6h15M10 1l6 5-6 5" fill="none" stroke="#c8102e" stroke-width="1.6"/></svg></div>
+        <div class="card">
+          <b>2. Agent engine</b><i>core/ · taken from Hermes</i>
+          <span>Does the job, in a loop:</span>
+          <ol class="loop">
+            <li>Send the task and the tools to the model</li>
+            <li>The model says which tool it wants</li>
+            <li>Run that tool, give the result back</li>
+            <li>Repeat until the job is done</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="to"><svg viewBox="0 0 18 12"><path d="M0 6h15M10 1l6 5-6 5" fill="none" stroke="#71717a" stroke-width="1.6"/></svg></div>
+    <div class="right">
+      <div class="card"><b>Models</b><i>the brain</i><span>NVIDIA, Claude, OpenAI, Gemini, local models. You pick one per agent.</span></div>
+      <div class="card"><b>Tools</b><i>the hands</i><span>Web, terminal, files, code, the 15 built-in tools, and MCP servers like Burp.</span></div>
+    </div>
+  </div>
+
+  <p class="say">In short: <b>the model thinks, the harness acts.</b> The harness gives the model its instructions and tools, runs what the model asks for, feeds the results back, and keeps going until the job is finished.</p>
+
+  <div class="bottom">
+    <div>
+      <h2>What happens when you give a task</h2>
+      <div class="steps">
+        <div class="s"><b>1. You define it</b>What to do, and who.</div>
+        <div class="a"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+        <div class="s"><b>2. Manager starts it</b>Picks the agent and model.</div>
+        <div class="a"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+        <div class="s"><b>3. Engine works</b>Model and tools, in a loop.</div>
+        <div class="a"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+        <div class="s"><b>4. You watch live</b>Every step shows as it runs.</div>
+        <div class="a"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+        <div class="s"><b>5. Result</b>Report, findings, files.</div>
+      </div>
+    </div>
+    <div>
+      <h2>Where each part is (in /home/ram/blackarc)</h2>
+      <table>
+        <tr><td>web/</td><td>The screens you see</td></tr>
+        <tr class="hl"><td>server/</td><td>Harness part 1: the manager</td></tr>
+        <tr class="hl"><td>core/</td><td>Harness part 2: the agent engine</td></tr>
+        <tr><td>data/</td><td>Your chats, files and database</td></tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

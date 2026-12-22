@@ -1,0 +1,12 @@
+[project]
+name = "blackarc-server"
+version = "0.1.0"
+description = "BlackArc control plane"
+requires-python = ">=3.14"
+dependencies = ["fastapi", "uvicorn[standard]", "sqlmodel", "httpx[http2]", "pyyaml", "dnspython"]
+
+[tool.setuptools.packages.find]
+include = ["blackarc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

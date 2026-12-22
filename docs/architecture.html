@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlackArc architecture</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; color: #18181b; font-size: 9.6pt; line-height: 1.42; }
+  h1 { font-size: 22pt; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: #c8102e; }
+  h2 { font-size: 13pt; margin: 0 0 6pt; }
+  .lead { color: #52525b; margin: 4pt 0 12pt; font-size: 10pt; max-width: 165mm; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  .layer { border: 1pt solid #d4d4d8; border-radius: 6pt; padding: 8pt 10pt 9pt; background: #fafafa; }
+  .layer.core { border-color: #18181b; background: #f4f4f5; }
+  .layer.plane { border-left: 3pt solid #c8102e; }
+  .layer > .name { display: flex; align-items: baseline; gap: 8pt; margin-bottom: 6pt; }
+  .layer > .name b { font-size: 11.5pt; }
+  .layer > .name i { font-style: normal; color: #71717a; font-size: 8.6pt; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4pt; }
+  .chips span { border: .8pt solid #d4d4d8; background: #fff; border-radius: 99pt; padding: 1.5pt 8pt; font-size: 8.6pt; }
+  .grid { display: grid; gap: 5pt; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .box { background: #fff; border: .8pt solid #d4d4d8; border-radius: 4pt; padding: 5pt 7pt 6pt; }
+  .box b { display: block; font-size: 9.4pt; margin-bottom: 1pt; }
+  .box span { color: #52525b; font-size: 8.2pt; line-height: 1.32; display: block; }
+  .arrow { display: flex; align-items: center; justify-content: center; gap: 8pt; height: 20pt; color: #71717a; font-size: 8.4pt; }
+  .arrow svg { width: 10pt; height: 16pt; }
+  .you { text-align: center; }
+  .you span { display: inline-block; border: 1pt solid #18181b; border-radius: 99pt; padding: 3pt 16pt; font-weight: 700; }
+  .outside { border: 1pt dashed #a1a1aa; border-radius: 6pt; padding: 8pt 10pt 9pt; }
+  .outside > .name { color: #71717a; font-size: 8.6pt; margin-bottom: 6pt; }
+
+  .flow { margin-bottom: 11pt; }
+  .flow h3 { font-size: 10.6pt; margin: 0 0 1pt; }
+  .flow p { margin: 0 0 5pt; color: #52525b; font-size: 8.8pt; }
+  .steps { display: flex; align-items: stretch; gap: 0; }
+  .steps .s { flex: 1; background: #fff; border: .8pt solid #d4d4d8; border-radius: 4pt; padding: 5pt 6pt; font-size: 8.3pt; line-height: 1.3; color: #3f3f46; }
+  .steps .s b { display: block; color: #18181b; font-size: 8.8pt; }
+  .steps .s.red { border-color: #c8102e; }
+  .steps .to { flex: none; width: 13pt; display: flex; align-items: center; justify-content: center; color: #a1a1aa; }
+  .steps .to svg { width: 9pt; height: 9pt; }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12pt; margin-top: 4pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+  td { border-top: .6pt solid #e4e4e7; padding: 3pt 4pt; vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; width: 26%; }
+  ul { margin: 0; padding-left: 12pt; font-size: 8.6pt; color: #3f3f46; }
+  li { margin-bottom: 2pt; }
+  .foot { margin-top: 9pt; color: #a1a1aa; font-size: 7.8pt; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>Black<span>Arc</span> architecture</h1>
+  <p class="lead">A web platform for building and running AI agents. You define agents, pick a model for each, group them into teams, and hand them jobs that run on their own. Three parts on one machine: a web app, a control plane, and an agent core.</p>
+
+  <div class="you"><span>You, in a browser</span></div>
+  <div class="arrow"><svg viewBox="0 0 10 16"><path d="M5 0v13M1 9l4 5 4-5" fill="none" stroke="#71717a" stroke-width="1.4"/></svg></div>
+
+  <div class="layer">
+    <div class="name"><b>Web app</b><i>web/ · Next.js · port 3717</i></div>
+    <div class="chips">
+      <span>Chat</span><span>Tasks</span><span>Dashboard</span><span>Agents</span><span>Teams</span><span>Cross</span><span>Tools</span><span>Skills</span><span>MCP</span><span>Memory</span><span>Models</span>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 10 16"><path d="M5 0v13M1 9l4 5 4-5" fill="none" stroke="#71717a" stroke-width="1.4"/></svg>HTTP requests, and a live event stream for every run</div>
+
+  <div class="layer plane">
+    <div class="name"><b>Control plane</b><i>server/ · FastAPI + SQLite · port 8717</i></div>
+    <div class="grid g4">
+      <div class="box"><b>Runs</b><span>Starts each run on a worker thread, records every step as an event, streams it live.</span></div>
+      <div class="box"><b>Tasks and findings</b><span>Jobs that run unattended. Findings are kept with severity, detail and evidence.</span></div>
+      <div class="box"><b>Teams</b><span>A lead plans the work in steps; members do it; review, follow-up, conclusion.</span></div>
+      <div class="box"><b>Team talk</b><span>Members ask each other questions, post notes and read a shared board.</span></div>
+      <div class="box"><b>Cross</b><span>Several models answer the same question, review each other, the best one concludes.</span></div>
+      <div class="box"><b>MCP manager</b><span>Saved servers, connect from a sentence, relay to servers on Windows.</span></div>
+      <div class="box"><b>Toolkit</b><span>15 built-in tools (HTTP, DNS, TLS, encode, hash, JWT, JSON, …) and the finding recorder.</span></div>
+      <div class="box"><b>Records</b><span>Providers, agents with version history, skills, memory, token usage.</span></div>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 10 16"><path d="M5 0v13M1 9l4 5 4-5" fill="none" stroke="#71717a" stroke-width="1.4"/></svg>builds one agent per run: model, instructions, tool groups, working folder</div>
+
+  <div class="layer core">
+    <div class="name"><b>Agent core</b><i>core/ · derived from NousResearch/hermes-agent (MIT)</i></div>
+    <div class="grid g5">
+      <div class="box"><b>Agent loop</b><span>Think, call a tool, read the result, repeat. Compresses long context.</span></div>
+      <div class="box"><b>Tools</b><span>Web, terminal, files, code, to-do list, delegation.</span></div>
+      <div class="box"><b>Skills and memory</b><span>Loadable instructions; notes kept between chats.</span></div>
+      <div class="box"><b>MCP client</b><span>Tools from connected servers appear as tool groups.</span></div>
+      <div class="box"><b>Model adapters</b><span>One interface to every model API.</span></div>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 10 16"><path d="M5 0v13M1 9l4 5 4-5" fill="none" stroke="#71717a" stroke-width="1.4"/></svg>calls out to</div>
+
+  <div class="outside">
+    <div class="name">Outside BlackArc</div>
+    <div class="grid g5">
+      <div class="box"><b>Model APIs</b><span>Anthropic, OpenAI, Google, OpenRouter, NVIDIA, any OpenAI-compatible API.</span></div>
+      <div class="box"><b>Local models</b><span>Ollama, LM Studio, llama.cpp, vLLM.</span></div>
+      <div class="box"><b>Coding programs</b><span>Claude Code, Codex and Gemini CLI, run as engines in place of the core.</span></div>
+      <div class="box"><b>MCP servers</b><span>Burp, Postman, or any other server you connect.</span></div>
+      <div class="box"><b>Working folders</b><span>One folder per chat or task in data/workspaces.</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>How work flows</h2>
+  <p class="lead" style="margin-top:0">Everything is a run. A run belongs to a chat or a task, has child runs when several agents or models take part, and leaves a trail of events the web app replays.</p>
+
+  <div class="flow">
+    <h3>One agent</h3>
+    <p>A chat message, or a task in single-agent mode.</p>
+    <div class="steps">
+      <div class="s"><b>Start</b>The server reads the agent record and builds a core agent in the chat's folder.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Work</b>The agent loops over model calls and tool calls. Each step is stored and streamed.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Self-check</b>With Autopilot on, it compares its result with the request and keeps going if something is missing.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s red"><b>Answer</b>The final text, token totals and the files it wrote.</div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <h3>A team</h3>
+    <p>A lead agent and members, each on its own model, sharing one working folder. Members talk while they work.</p>
+    <div class="steps">
+      <div class="s"><b>Plan</b>The lead splits the job into tasks. A task that builds on another waits for it and is given its result.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Work and talk</b>Members ask a teammate a question, post notes, read the board. A task one member cannot do is handed to another.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Review</b>Every member reads the whole board and comments on the others' work.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Follow-up</b>The lead reads results, talk and reviews, and may order one more round to close gaps.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s red"><b>Conclusion</b>The lead writes the answer. Lessons are saved for the team's next run.</div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <h3>Cross: several models on one question</h3>
+    <p>Used from chat, the Cross page, or "Cross-check this" under any answer. Two to six models.</p>
+    <div class="steps">
+      <div class="s"><b>Answer</b>Each chosen model answers on its own, at the same time.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Review</b>Each model reads all answers, says agree or disagree, and names the best one.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s red"><b>Final answer</b>The best-rated model writes it from all answers and reviews. Every model's own answer stays visible.</div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <h3>An unattended task</h3>
+    <p>Defined once on the Tasks page; runs to the end with no questions. Any of the three flows above can carry it.</p>
+    <div class="steps">
+      <div class="s"><b>Define</b>Description, pages to read, skills, MCP servers, and who does it.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Running</b>The asking tool is removed. Live status, steps, findings and files so far.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s"><b>Findings</b>Recorded while working, each with a severity, detail and evidence.</div>
+      <div class="to"><svg viewBox="0 0 9 9"><path d="M0 4.5h7M4 1l3.5 3.5L4 8" fill="none" stroke="#a1a1aa" stroke-width="1.2"/></svg></div>
+      <div class="s red"><b>Results</b>A report with Result, Findings and Files, kept with the full trace.</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2 style="font-size:11pt">What is stored (data/blackarc.db)</h2>
+      <table>
+        <tr><td>Setup</td><td>Providers, agents and their versions, teams, MCP servers, settings</td></tr>
+        <tr><td>Work</td><td>Conversations, runs, run events, tasks</td></tr>
+        <tr><td>Outcomes</td><td>Findings, team messages, team lessons</td></tr>
+        <tr><td>On disk</td><td>data/workspaces (files per chat), data/home (core config, skills, memory)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2 style="font-size:11pt">Not built yet</h2>
+      <ul>
+        <li>A container sandbox: tools run directly on this machine.</li>
+        <li>Login and user accounts.</li>
+        <li>Encryption of stored API keys.</li>
+        <li>Scheduled tasks.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot">BlackArc · architecture overview · 5 December 2026</p>
+</div>
+
+</body>
+</html>
